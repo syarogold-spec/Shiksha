@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangShiksha — Agen Pembuat Kuis Belajar Cerdas</title>
+
+  <!-- Google Fonts: Poppins untuk judul, Inter untuk isi, Lora untuk tipografi logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&family=Poppins:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- PDF.js CDN untuk membaca file .pdf langsung di browser (opsional, ada fallback jika offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       1. VARIABEL TEMA & MODE GELAP OTOMATIS (prefers-color-scheme)
+       ========================================================================== */
+    :root {
+      --bg: #F4F9F9;
+      --surface: #FFFFFF;
+      --surface-soft: #E8F4F4;
+      --text: #162629;
+      --text-muted: #4E676B;
+      --border: #D2E6E7;
+
+      --primary: #00999E;
+      --secondary: #16B3B8;
+      --gradient: linear-gradient(135deg, #008B90 0%, #19B5BA 100%);
+
+      --success: #2ECC71;
+      --success-dark: #1E9E55;
+      --success-bg: rgba(46, 204, 113, 0.13);
+
+      --error: #FF6B6B;
+      --error-dark: #D94848;
+      --error-bg: rgba(255, 107, 107, 0.13);
+
+      --warning: #F59E0B;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+
+      --shadow-sm: 0 4px 14px rgba(0, 139, 144, 0.06);
+      --shadow-md: 0 12px 32px rgba(0, 153, 158, 0.10);
+      --shadow-lg: 0 18px 42px rgba(22, 38, 41, 0.10);
+
+      --radius-card: 20px;
+      --radius-btn: 14px;
+      --radius-pill: 999px;
+      --focus-ring: 0 0 0 3px rgba(0, 153, 158, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0D1719;
+        --surface: #142326;
+        --surface-soft: #1C3135;
+        --text: #EFF8F8;
+        --text-muted: #9DC0C3;
+        --border: #274449;
+
+        --primary: #14B8BD;
+        --secondary: #2AD0D5;
+
+        --success-dark: #4ADE80;
+        --success-bg: rgba(46, 204, 113, 0.18);
+
+        --error-dark: #FF8A8A;
+        --error-bg: rgba(255, 107, 107, 0.18);
+
+        --warning-bg: rgba(245, 158, 11, 0.2);
+
+        --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+        --focus-ring: 0 0 0 3px rgba(20, 184, 189, 0.45);
+      }
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 153, 158, 0.09), transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(22, 179, 184, 0.09), transparent 38%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & HEADER (LOGO RUANGSHIKSHA)
+       ========================================================================== */
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      min-height: 44px;
+    }
+
+    .brand-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .brand:hover .brand-logo-wrap {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-wordmark {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .brand-name {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .mode-dot.demo {
+      background: var(--primary);
+    }
+
+    /* ==========================================================================
+       4. KARTU, TRANSISI LAYAR & TOMBOL
+       ========================================================================== */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes questionSlide {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .question-animate {
+      animation: questionSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 22px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      text-align: center;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0, 153, 158, 0.26);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 12px 26px rgba(0, 153, 158, 0.36);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    /* ==========================================================================
+       5. LAYAR A: BERANDA (INPUT MATERI)
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 153, 158, 0.12);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4.5vw, 2.55rem);
+      font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+
+    .input-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .word-counter {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .word-counter.ready {
+      background: var(--success-bg);
+      color: var(--success-dark);
+    }
+
+    .material-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      resize: vertical;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .material-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    .upload-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .upload-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Alert / pesan validasi & error */
+    .alert {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-top: 16px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: var(--text);
+    }
+
+    .alert-error {
+      background: var(--error-bg);
+      border: 1px solid rgba(255, 107, 107, 0.42);
+      color: var(--text);
+    }
+
+    .alert-info {
+      background: rgba(0, 153, 158, 0.12);
+      border: 1px solid rgba(0, 153, 158, 0.35);
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       6. LAYAR B: PENGATURAN KUIS
+       ========================================================================== */
+    .section-title {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin: 0 0 22px;
+    }
+
+    .setting-group {
+      margin-bottom: 24px;
+    }
+
+    .setting-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .option-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .option-cards-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 600px) {
+      .option-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .option-cards-grid.cols-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .select-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 82px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.18s ease, transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .select-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--secondary);
+    }
+
+    .select-card.selected {
+      border-color: var(--primary);
+      background: rgba(0, 153, 158, 0.09);
+      box-shadow: 0 6px 18px rgba(0, 153, 158, 0.16);
+    }
+
+    .select-card-main {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .select-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. LAYAR C & D: SESI KUIS & UMPAN BALIK
+       ========================================================================== */
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .progress-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .badge-streak {
+      background: rgba(245, 158, 11, 0.16);
+      color: #D97706;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .badge-streak {
+        color: #FBBF24;
+      }
+    }
+
+    .badge-drill {
+      background: rgba(0, 153, 158, 0.14);
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient);
+      border-radius: var(--radius-pill);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 153, 158, 0.14);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: clamp(1.08rem, 2.5vw, 1.28rem);
+      font-weight: 600;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.97rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.is-correct .option-key {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .option-btn.is-wrong .option-key {
+      background: var(--error);
+      color: #FFFFFF;
+    }
+
+    .short-answer-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .short-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .short-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Kartu Umpan Balik (Layar D) */
+    .feedback-card {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 18px;
+      border: 2px solid transparent;
+      animation: fadeSlideIn 0.28s ease forwards;
+    }
+
+    .feedback-card.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .feedback-card.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1.06rem;
+      margin-bottom: 10px;
+    }
+
+    .feedback-card.correct .feedback-header {
+      color: var(--success-dark);
+    }
+
+    .feedback-card.wrong .feedback-header {
+      color: var(--error-dark);
+    }
+
+    .feedback-answer-reveal {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .feedback-detail {
+      font-size: 0.94rem;
+      margin: 8px 0;
+      color: var(--text);
+    }
+
+    .feedback-ref {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .keyboard-hint {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       8. LAYAR E: HALAMAN HASIL & GRAFIK PER TOPIK
+       ========================================================================== */
+    .result-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .circular-score {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      margin-bottom: 14px;
+    }
+
+    .circular-score svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .circular-bg {
+      fill: none;
+      stroke: var(--surface-soft);
+      stroke-width: 12;
+    }
+
+    .circular-fg {
+      fill: none;
+      stroke: url(#scoreGradient);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 408.4;
+      stroke-dashoffset: 408.4;
+      transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .circular-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-number {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .result-message {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .result-caption {
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .weakest-highlight {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .weakest-highlight.mastered {
+      background: var(--success-bg);
+      border-color: rgba(46, 204, 113, 0.4);
+    }
+
+    .topic-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .topic-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topic-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .topic-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .topic-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--gradient);
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .topic-bar-fill.good {
+      background: var(--success);
+    }
+
+    .topic-bar-fill.weak {
+      background: var(--error);
+    }
+
+    /* Loading overlay ringan saat AI membuat soal */
+    .loading-panel {
+      text-align: center;
+      padding: 36px 16px;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid var(--surface-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Canvas Confetti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- HEADER DENGAN LOGO RUANGSHIKSHA -->
+    <header class="topbar">
+      <button type="button" class="brand" id="btn-home-brand" aria-label="Kembali ke beranda RuangShiksha">
+        <span class="brand-logo-wrap" aria-hidden="true">
+          <!-- Logo SVG Tipografi ruang / shiksha -->
+          <svg width="78" height="44" viewBox="0 0 215 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo RuangShiksha">
+            <text
+              x="4"
+              y="50"
+              fill="#00999E"
+              font-family="Lora, Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="54"
+              letter-spacing="-1.5"
+            >ruang</text>
+            <text
+              x="4"
+              y="98"
+              fill="#00999E"
+              font-family="Lora, Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="52"
+              letter-spacing="-1.2"
+            >shiksha</text>
+            <!-- Aksen garis memanjang khas huruf 'h' pada shiksha -->
+            <path
+              d="M153 96 V107 Q153 111 157 111 H212"
+              stroke="#00999E"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="186"
+              y1="103"
+              x2="212"
+              y2="103"
+              stroke="#00999E"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-name">RuangShiksha</span>
+          <span class="brand-tagline">Kuis Belajar Cerdas</span>
+        </span>
+      </button>
+
+      <div class="mode-pill" id="api-status-pill" title="Status koneksi AI">
+        <span class="mode-dot demo" id="api-status-dot"></span>
+        <span id="api-status-text">Mode Demo Offline (Mock + Lokal)</span>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         LAYAR A: BERANDA (INPUT MATERI)
+         ====================================================================== -->
+    <main>
+      <section id="screen-home" class="screen active" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-badge">✨ Agen Kuis Belajar Pintar</div>
+          <h1 id="home-title">Belajar Lebih Seru Bareng RuangShiksha</h1>
+          <p>
+            Tempel catatan kuliah atau unggah file materimu. RuangShiksha akan membuatkan kuis
+            interaktif beserta pembahasan singkat dan latihan khusus untuk topik yang masih lemah.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="input-header">
+            <label for="material-input" class="input-label">📚 Materi Belajar (minimal 200 kata)</label>
+            <span id="word-counter" class="word-counter" aria-live="polite">0 / 200 kata</span>
+          </div>
+
+          <textarea
+            id="material-input"
+            class="material-textarea"
+            placeholder="Tempel ringkasan materi, catatan dosen, atau modul kuliahmu di sini (minimal 200 kata)..."
+          ></textarea>
+
+          <div class="upload-toolbar">
+            <div class="upload-group">
+              <input
+                type="file"
+                id="file-upload"
+                accept=".txt,.pdf"
+                class="sr-only"
+                aria-label="Unggah file materi TXT atau PDF"
+              />
+              <button type="button" class="btn btn-secondary" id="btn-upload-trigger">
+                📄 Upload File (.txt / .pdf)
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-load-sample">
+                ✨ Pakai Contoh Materi (Jaringan Komputer)
+              </button>
+            </div>
+            <span class="file-status" id="file-status" aria-live="polite"></span>
+          </div>
+
+          <div id="home-alert" class="alert alert-warning" role="alert" aria-live="assertive">
+            <span aria-hidden="true">💬</span>
+            <span id="home-alert-text"></span>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary btn-full" id="btn-to-settings">
+              Lanjut ke Pengaturan Kuis →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           LAYAR B: PENGATURAN KUIS
+           ====================================================================== -->
+      <section id="screen-settings" class="screen" aria-labelledby="settings-title">
+        <div class="card">
+          <h2 id="settings-title" class="section-title">⚙️ Pengaturan Kuis</h2>
+          <p class="section-subtitle">
+            Pilih jumlah dan format soal yang paling pas buat sesi belajarmu sekarang.
+          </p>
+
+          <div class="setting-group">
+            <span class="setting-label" id="label-count">1. Jumlah Soal</span>
+            <div class="option-cards-grid" role="radiogroup" aria-labelledby="label-count" id="count-cards">
+              <button type="button" class="select-card" data-count="5" aria-pressed="false">
+                <span class="select-card-main">5</span>
+                <span class="select-card-sub">Pemanasan</span>
+              </button>
+              <button type="button" class="select-card selected" data-count="10" aria-pressed="true">
+                <span class="select-card-main">10</span>
+                <span class="select-card-sub">Standar</span>
+              </button>
+              <button type="button" class="select-card" data-count="15" aria-pressed="false">
+                <span class="select-card-main">15</span>
+                <span class="select-card-sub">Mendalam</span>
+              </button>
+              <button type="button" class="select-card" data-count="20" aria-pressed="false">
+                <span class="select-card-main">20</span>
+                <span class="select-card-sub">Maraton</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label" id="label-type">2. Tipe Soal</span>
+            <div class="option-cards-grid cols-3" role="radiogroup" aria-labelledby="label-type" id="type-cards">
+              <button type="button" class="select-card selected" data-type="mc" aria-pressed="true">
+                <span class="select-card-main">🔘 Pilihan Ganda</span>
+                <span class="select-card-sub">Cepat &amp; mendukung tombol 1–4</span>
+              </button>
+              <button type="button" class="select-card" data-type="short" aria-pressed="false">
+                <span class="select-card-main">✍️ Isian Singkat</span>
+                <span class="select-card-sub">Uji ingatan istilah kunci</span>
+              </button>
+              <button type="button" class="select-card" data-type="mixed" aria-pressed="false">
+                <span class="select-card-main">🔀 Campuran</span>
+                <span class="select-card-sub">Kombinasi PG &amp; isian</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="settings-alert" class="alert alert-error" role="alert" aria-live="assertive">
+            <span aria-hidden="true">⚠️</span>
+            <span id="settings-alert-text"></span>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-secondary" id="btn-back-home">← Ubah Materi</button>
+            <button type="button" class="btn btn-primary" id="btn-start-quiz" style="flex: 1;">
+              🚀 Mulai Kuis Sekarang
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           LAYAR LOADING SAAT AI MENYIAPKAN SOAL
+           ====================================================================== -->
+      <section id="screen-loading" class="screen" aria-live="polite">
+        <div class="card loading-panel">
+          <div class="spinner" aria-hidden="true"></div>
+          <h2 id="loading-title">RuangShiksha sedang menyusun soal...</h2>
+          <p id="loading-desc" class="section-subtitle" style="margin-top: 8px; margin-bottom: 0;">
+            Membaca materi dan merancang pertanyaan yang relevan buat kamu.
+          </p>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           LAYAR C & D: SESI KUIS & UMPAN BALIK INSTAN
+           ====================================================================== -->
+      <section id="screen-quiz" class="screen" aria-labelledby="progress-text">
+        <div class="quiz-hud">
+          <span class="progress-label" id="progress-text">Soal 1 dari 10</span>
+          <div class="hud-badges">
+            <span class="badge badge-drill" id="drill-badge" style="display: none;">
+              🎯 Latihan Topik Lemah
+            </span>
+            <span class="badge badge-streak" id="streak-badge" aria-live="polite">
+              🔥 0 beruntun
+            </span>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quiz-progress-bar">
+          <div class="progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <div class="card" id="question-card">
+          <div class="topic-tag" id="question-topic">📌 Topik</div>
+          <h2 class="question-text" id="question-text">Memuat pertanyaan...</h2>
+
+          <!-- Container Pilihan Ganda -->
+          <div id="mc-container" class="mc-options" style="display: none;"></div>
+
+          <!-- Container Isian Singkat -->
+          <div id="short-container" class="short-answer-box" style="display: none;">
+            <label for="short-answer-input" class="sr-only">Jawaban singkatmu</label>
+            <input
+              type="text"
+              id="short-answer-input"
+              class="short-input"
+              placeholder="Ketik jawaban singkatmu di sini..."
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-primary" id="btn-submit-short">
+              Periksa Jawaban ✓
+            </button>
+          </div>
+
+          <div id="quiz-alert" class="alert alert-warning" role="alert" aria-live="assertive">
+            <span aria-hidden="true">💬</span>
+            <span id="quiz-alert-text"></span>
+          </div>
+
+          <!-- Layar D: Kartu Umpan Balik -->
+          <div id="feedback-card" class="feedback-card" style="display: none;" aria-live="polite">
+            <div class="feedback-header" id="feedback-header"></div>
+            <div class="feedback-answer-reveal" id="feedback-answer-reveal"></div>
+            <p class="feedback-detail" id="feedback-explanation"></p>
+            <div class="feedback-ref" id="feedback-reference"></div>
+
+            <div class="actions-row" id="claim-correct-row" style="display: none; margin-top: 12px;">
+              <button type="button" class="btn btn-secondary btn-full" id="btn-claim-correct">
+                ✓ Jawaban saya bermakna sama (Tandai Benar)
+              </button>
+            </div>
+
+            <div class="actions-row" style="margin-top: 16px;">
+              <button type="button" class="btn btn-primary btn-full" id="btn-next-question">
+                Lanjut →
+              </button>
+            </div>
+          </div>
+
+          <div class="actions-row" id="drill-stop-row" style="display: none; margin-top: 16px;">
+            <button type="button" class="btn btn-ghost btn-full" id="btn-stop-drill">
+              Berhenti &amp; Lihat Ringkasan Skor
+            </button>
+          </div>
+        </div>
+
+        <p class="keyboard-hint" id="keyboard-hint">
+          💡 Tips aksesibilitas: Tekan tombol angka <strong>1–4</strong> untuk memilih jawaban, dan <strong>Enter</strong> untuk lanjut.
+        </p>
+      </section>
+
+      <!-- ======================================================================
+           LAYAR E: HALAMAN HASIL & PELACAKAN PER TOPIK
+           ====================================================================== -->
+      <section id="screen-results" class="screen" aria-labelledby="results-title">
+        <div class="card">
+          <div class="result-hero">
+            <div class="circular-score" aria-label="Skor total kuis">
+              <svg viewBox="0 0 150 150" aria-hidden="true">
+                <defs>
+                  <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#008B90" />
+                    <stop offset="100%" stop-color="#19B5BA" />
+                  </linearGradient>
+                </defs>
+                <circle class="circular-bg" cx="75" cy="75" r="65" />
+                <circle class="circular-fg" id="score-circle-fg" cx="75" cy="75" r="65" />
+              </svg>
+              <div class="circular-label">
+                <span class="score-number" id="result-score-pct">0%</span>
+                <span class="score-sub" id="result-score-fraction">🎯 0 / 0 benar</span>
+              </div>
+            </div>
+
+            <h2 id="results-title" class="result-message">Kerja Bagus!</h2>
+            <p class="result-caption" id="result-caption"></p>
+          </div>
+
+          <!-- Sorotan Topik Terlemah -->
+          <div id="weakest-box" class="weakest-highlight">
+            <span style="font-size: 1.35rem;" aria-hidden="true" id="weakest-icon">🔍</span>
+            <div>
+              <strong id="weakest-title">Topik terlemah: -</strong>
+              <p id="weakest-desc" style="margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted);"></p>
+            </div>
+          </div>
+
+          <!-- Grafik Batang Skor Per Topik -->
+          <h3 style="font-size: 1.05rem; margin-bottom: 14px;">📊 Rincian Skor per Topik</h3>
+          <div class="topic-chart" id="topic-chart"></div>
+
+          <div id="results-alert" class="alert alert-error" role="alert" aria-live="assertive">
+            <span aria-hidden="true">⚠️</span>
+            <span id="results-alert-text"></span>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-practice-weak" style="flex: 1;">
+              🎯 Latihan topik lemah
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-restart">
+              🔄 Mulai ulang
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ========================================================================
+       BAGIAN 1: STATE APLIKASI (Data materi, pengaturan, soal, & skor per topik)
+       ======================================================================== */
+    const state = {
+      materialText: '',
+      questionCount: 10,
+      questionType: 'mc', // 'mc' | 'short' | 'mixed'
+
+      questions: [],
+      currentIndex: 0,
+      answeredCurrent: false,
+      claimedCurrentCorrect: false,
+
+      sessionCorrect: 0,
+      sessionTotal: 0,
+      streak: 0,
+      bestStreak: 0,
+
+      // Pelacakan skor per topik disimpan oleh kode dalam objek JavaScript:
+      // { [namaTopik]: { correct: number, total: number, percentage: number } }
+      topicScores: {},
+
+      // Melacak soal yang sudah pernah muncul agar mode pengulangan selalu membuat soal BARU
+      askedQuestionSignatures: new Set(),
+
+      // Status mode pengulangan ("Latihan topik lemah")
+      isWeakDrillMode: false,
+      weakDrillTargetTopic: null,
+      drillIteration: 0
+    };
+
+    /* ========================================================================
+       BAGIAN 2: DATA CONTOH (MOCK) & KONFIGURASI PLACEHOLDER AI
+       ======================================================================== */
+    const API_CONFIG = {
+  useMock: false,
+  provider: 'netlify-proxy',
+  model: 'gemini-3.5-flash-lite',
+  endpoint: '/.netlify/functions/gemini'
+};
+
+    // Contoh materi >= 200 kata tentang Jaringan Komputer (untuk demo instan)
+    const SAMPLE_MATERIAL_JARKOM = `
+Jaringan Komputer adalah sekumpulan perangkat komputasi yang saling terhubung melalui media transmisi kabel maupun nirkabel untuk bertukar data dan berbagi sumber daya. Agar komunikasi antarperangkat dari vendor yang berbeda dapat berjalan lancar, digunakan arsitektur berlapis seperti model OSI (Open Systems Interconnection) dan model TCP/IP. Model OSI memiliki 7 lapisan, yaitu Physical, Data Link, Network, Transport, Session, Presentation, dan Application. Sementara itu, model TCP/IP menyederhanakannya menjadi 4 lapisan utama: Network Access, Internet, Transport, dan Application. Pada lapisan Transport, terdapat dua protokol utama yaitu TCP yang bersifat connection-oriented dan andal, serta UDP yang bersifat connectionless dan berfokus pada kecepatan untuk streaming atau game online.
+
+Dalam hal pengalamatan, setiap perangkat pada jaringan IP menggunakan alamat logis seperti IPv4 sepanjang 32-bit yang dibagi menjadi empat oktet desimal, sedangkan IPv6 menggunakan 128-bit untuk mengatasi keterbatasan alamat IPv4. Teknik subnetting digunakan untuk memecah satu jaringan besar menjadi beberapa subjaringan kecil menggunakan subnet mask atau notasi CIDR seperti /24 agar penggunaan alamat IP lebih efisien dan lalu lintas broadcast lebih terkendali. Selain itu, terdapat alamat MAC (Media Access Control) sepanjang 48-bit yang bersifat fisik dan tertanam pada kartu jaringan (NIC).
+
+Untuk membangun jaringan, dibutuhkan perangkat keras dan topologi yang sesuai. Switch bekerja pada lapisan Data Link menggunakan alamat MAC untuk meneruskan frame hanya ke port tujuan, sedangkan Router bekerja pada lapisan Network untuk memilih jalur terbaik antarjaringan menggunakan alamat IP. Topologi Star menjadi pilihan populer di jaringan lokal (LAN) modern karena setiap perangkat terhubung ke switch pusat sehingga kerusakan satu kabel tidak memutus koneksi perangkat lain.
+
+Dari sisi protokol layanan dan keamanan jaringan, DNS (Domain Name System) bertugas menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP, sementara DHCP (Dynamic Host Configuration Protocol) memberikan konfigurasi IP secara otomatis kepada klien. Untuk menjaga keamanan komunikasi, protokol HTTPS mengenkripsi pertukaran data web menggunakan TLS/SSL, sedangkan Firewall menyaring paket masuk dan keluar berdasarkan aturan keamanan guna mencegah akses tidak sah ke dalam jaringan.
+    `.trim();
+
+    // 10 Soal Mock Utama tentang "Jaringan Komputer" dengan 4 subtopik
+    const MOCK_JARKOM_CORE = [
+      {
+        id: 'jk-1',
+        type: 'mc',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Manakah urutan lapisan pada model OSI yang benar dari lapisan terbawah ke lapisan ke-4?',
+        options: [
+          'Physical → Data Link → Network → Transport',
+          'Application → Presentation → Session → Transport',
+          'Data Link → Physical → Transport → Network',
+          'Network → Physical → Data Link → Session'
+        ],
+        correctAnswer: 0,
+        explanation: 'Model OSI tersusun dari tujuh lapisan yang dimulai dari Physical sebagai lapisan paling bawah untuk transmisi bit. Setelah itu berurutan ke Data Link, Network, dan Transport sebelum masuk ke lapisan atas.',
+        reference: 'Bagian Arsitektur Berlapis: "Model OSI memiliki 7 lapisan, yaitu Physical, Data Link, Network, Transport, Session, Presentation, dan Application."'
+      },
+      {
+        id: 'jk-2',
+        type: 'mc',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Protokol Transport manakah yang paling cocok untuk layanan video streaming langsung yang lebih mengutamakan kecepatan daripada pengiriman ulang paket yang hilang?',
+        options: ['TCP', 'UDP', 'HTTP', 'ICMP'],
+        correctAnswer: 1,
+        explanation: 'UDP bersifat connectionless dan tidak melakukan pemeriksaan ulang paket yang memakan waktu. Karakteristik ini membuat latensi tetap rendah sehingga ideal untuk streaming atau gim daring.',
+        reference: 'Bagian Lapisan Transport: "...serta UDP yang bersifat connectionless dan berfokus pada kecepatan untuk streaming atau game online."'
+      },
+      {
+        id: 'jk-3',
+        type: 'mc',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Berapa jumlah lapisan utama yang digunakan pada model arsitektur TCP/IP sesuai materi?',
+        options: ['3 lapisan', '4 lapisan', '6 lapisan', '7 lapisan'],
+        correctAnswer: 1,
+        explanation: 'Model TCP/IP lebih ringkas dibandingkan model OSI yang memiliki tujuh lapisan. Model ini menggabungkan beberapa fungsi menjadi empat lapisan utama agar implementasinya lebih praktis.',
+        reference: 'Bagian Arsitektur Berlapis: "Sementara itu, model TCP/IP menyederhanakannya menjadi 4 lapisan utama: Network Access, Internet, Transport, dan Application."'
+      },
+      {
+        id: 'jk-4',
+        type: 'mc',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Berapakah panjang bit dari sebuah alamat logis IPv4?',
+        options: ['16-bit', '32-bit', '48-bit', '128-bit'],
+        correctAnswer: 1,
+        explanation: 'Alamat IPv4 tersusun atas 32-bit yang lazim ditulis dalam empat blok oktet desimal. Sementara itu, 48-bit adalah panjang alamat MAC dan 128-bit dipakai oleh IPv6.',
+        reference: 'Bagian Pengalamatan: "...menggunakan alamat logis seperti IPv4 sepanjang 32-bit yang dibagi menjadi empat oktet desimal..."'
+      },
+      {
+        id: 'jk-5',
+        type: 'mc',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Mengapa teknik subnetting dengan notasi CIDR seperti /24 diterapkan pada jaringan berukuran besar?',
+        options: [
+          'Untuk mengubah kabel UTP menjadi koneksi nirkabel',
+          'Untuk mengenkripsi seluruh lalu lintas web secara otomatis',
+          'Agar penggunaan alamat IP lebih efisien dan lalu lintas broadcast lebih terkendali',
+          'Supaya perangkat tidak memerlukan alamat MAC pada NIC'
+        ],
+        correctAnswer: 2,
+        explanation: 'Subnetting membagi jaringan besar menjadi subjaringan kecil sesuai kebutuhan host. Pembagian ini mengurangi pemborosan alamat IP sekaligus membatasi penyebaran paket broadcast.',
+        reference: 'Bagian Pengalamatan: "Teknik subnetting digunakan untuk memecah satu jaringan besar menjadi beberapa subjaringan kecil... agar penggunaan alamat IP lebih efisien dan lalu lintas broadcast lebih terkendali."'
+      },
+      {
+        id: 'jk-6',
+        type: 'mc',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Perangkat jaringan manakah yang meneruskan frame di lapisan Data Link dengan memanfaatkan alamat MAC?',
+        options: ['Router', 'Switch', 'DNS Server', 'Firewall'],
+        correctAnswer: 1,
+        explanation: 'Switch beroperasi pada lapisan Data Link dan mencatat alamat MAC tiap perangkat yang terhubung ke port-nya. Dengan begitu, frame hanya dikirim ke port tujuan yang tepat.',
+        reference: 'Bagian Perangkat & Topologi: "Switch bekerja pada lapisan Data Link menggunakan alamat MAC untuk meneruskan frame hanya ke port tujuan..."'
+      },
+      {
+        id: 'jk-7',
+        type: 'mc',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Apa keuntungan utama penggunaan topologi Star pada jaringan lokal (LAN) modern?',
+        options: [
+          'Tidak membutuhkan perangkat switch sama sekali',
+          'Kerusakan pada satu kabel klien tidak memutus koneksi perangkat lain',
+          'Seluruh perangkat berbagi satu kabel utama yang sama',
+          'Kecepatan jaringan meningkat dua kali lipat tanpa konfigurasi'
+        ],
+        correctAnswer: 1,
+        explanation: 'Pada topologi Star, setiap perangkat memiliki jalur kabel tersendiri menuju switch pusat. Jika satu kabel putus, perangkat lain tetap dapat berkomunikasi normal.',
+        reference: 'Bagian Perangkat & Topologi: "Topologi Star menjadi pilihan populer di jaringan lokal (LAN) modern karena setiap perangkat terhubung ke switch pusat sehingga kerusakan satu kabel tidak memutus koneksi perangkat lain."'
+      },
+      {
+        id: 'jk-8',
+        type: 'mc',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Layanan jaringan manakah yang bertugas menerjemahkan nama domain menjadi alamat IP?',
+        options: ['DHCP', 'TLS', 'DNS', 'TCP'],
+        correctAnswer: 2,
+        explanation: 'DNS bertindak seperti buku kontak internet yang mengubah nama domain yang mudah dibaca manusia menjadi alamat IP numerik. Tanpa DNS, pengguna harus menghafal deretan angka IP setiap situs.',
+        reference: 'Bagian Protokol & Keamanan: "DNS (Domain Name System) bertugas menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP..."'
+      },
+      {
+        id: 'jk-9',
+        type: 'mc',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Apa fungsi utama DHCP ketika sebuah laptop baru terhubung ke jaringan kampus?',
+        options: [
+          'Menyaring paket berbahaya dari internet luar',
+          'Memberikan konfigurasi alamat IP secara otomatis kepada klien',
+          'Mengubah topologi jaringan menjadi topologi Star',
+          'Mengompresi data gambar pada lapisan Presentation'
+        ],
+        correctAnswer: 1,
+        explanation: 'DHCP mengotomatiskan pembagian alamat IP, subnet mask, dan parameter jaringan lain ke perangkat klien. Hal ini menghindari bentrok IP akibat pengaturan manual.',
+        reference: 'Bagian Protokol & Keamanan: "...sementara DHCP (Dynamic Host Configuration Protocol) memberikan konfigurasi IP secara otomatis kepada klien."'
+      },
+      {
+        id: 'jk-10',
+        type: 'mc',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Kombinasi mekanisme manakah yang digunakan HTTPS untuk menjaga kerahasiaan data web?',
+        options: [
+          'Enkripsi menggunakan TLS/SSL',
+          'Subnetting dengan notasi /24',
+          'Pengalamatan fisik 48-bit MAC',
+          'Transmisi UDP tanpa koneksi'
+        ],
+        correctAnswer: 0,
+        explanation: 'HTTPS menambahkan lapisan enkripsi TLS/SSL di atas komunikasi HTTP biasa. Dengan enkripsi tersebut, data sensitif tidak mudah disadap pihak lain selama perjalanan di jaringan.',
+        reference: 'Bagian Protokol & Keamanan: "Untuk menjaga keamanan komunikasi, protokol HTTPS mengenkripsi pertukaran data web menggunakan TLS/SSL..."'
+      }
+    ];
+
+    // Bank soal tambahan & sudut pandang baru (untuk kuis 15/20 soal, mode isian singkat, dan Latihan Topik Lemah)
+    const MOCK_JARKOM_EXTRA = [
+      {
+        id: 'jk-ext-1',
+        type: 'short',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Sebutkan nama protokol pada lapisan Transport yang bersifat connection-oriented dan menjamin keandalan pengiriman data!',
+        correctAnswer: ['tcp', 'transmission control protocol'],
+        displayAnswer: 'TCP (Transmission Control Protocol)',
+        explanation: 'TCP membangun koneksi terlebih dahulu sebelum mengirim data dan memastikan paket sampai lengkap tanpa rusak. Sifat ini penting untuk transfer berkas atau halaman web.',
+        reference: 'Bagian Lapisan Transport: "Pada lapisan Transport, terdapat dua protokol utama yaitu TCP yang bersifat connection-oriented dan andal..."'
+      },
+      {
+        id: 'jk-ext-2',
+        type: 'mc',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Studi kasus: Sebuah aplikasi perbankan membutuhkan jaminan bahwa setiap byte data transaksi tiba utuh dan berurutan. Lapisan dan protokol apa yang paling berperan?',
+        options: [
+          'Lapisan Physical dengan kabel fiber',
+          'Lapisan Transport dengan protokol TCP',
+          'Lapisan Data Link dengan alamat MAC',
+          'Lapisan Transport dengan protokol UDP'
+        ],
+        correctAnswer: 1,
+        explanation: 'Transaksi perbankan menuntut keandalan penuh agar tidak ada angka yang hilang atau tertukar. Protokol TCP pada lapisan Transport menyediakan kendali kesalahan dan pengurutan paket.',
+        reference: 'Bagian Lapisan Transport: "...TCP yang bersifat connection-oriented dan andal..."'
+      },
+      {
+        id: 'jk-ext-3',
+        type: 'mc',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Jika dibandingkan dengan model OSI, lapisan Application pada model TCP/IP mencakup fungsi dari beberapa lapisan atas OSI. Manakah pasangan fungsi yang berada di lapisan paling atas OSI?',
+        options: [
+          'Physical, Data Link, Network',
+          'Network, Transport, Session',
+          'Session, Presentation, Application',
+          'Data Link, Transport, Application'
+        ],
+        correctAnswer: 2,
+        explanation: 'Model TCP/IP menyederhanakan tujuh lapisan OSI menjadi empat lapisan utama. Tiga lapisan teratas OSI yaitu Session, Presentation, dan Application diringkas ke dalam lapisan Application TCP/IP.',
+        reference: 'Bagian Arsitektur Berlapis: "Model OSI memiliki 7 lapisan... Sementara itu, model TCP/IP menyederhanakannya menjadi 4 lapisan utama..."'
+      },
+      {
+        id: 'jk-ext-4',
+        type: 'short',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Alamat fisik sepanjang 48-bit yang tertanam pada kartu jaringan (NIC) disebut alamat ... (tulis singkatannya saja).',
+        correctAnswer: ['mac', 'mac address', 'media access control'],
+        displayAnswer: 'MAC (Media Access Control)',
+        explanation: 'Alamat MAC merupakan identitas unik berukuran 48-bit yang melekat pada perangkat keras kartu jaringan. Alamat ini dipakai untuk komunikasi di dalam segmen jaringan lokal.',
+        reference: 'Bagian Pengalamatan: "Selain itu, terdapat alamat MAC (Media Access Control) sepanjang 48-bit yang bersifat fisik dan tertanam pada kartu jaringan (NIC)."'
+      },
+      {
+        id: 'jk-ext-5',
+        type: 'mc',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Mengapa dunia internet mulai beralih dari IPv4 ke IPv6 yang berukuran 128-bit?',
+        options: [
+          'Karena IPv4 tidak bisa melewati perangkat router',
+          'Untuk mengatasi keterbatasan jumlah alamat pada IPv4',
+          'Karena IPv6 tidak membutuhkan subnetting sama sekali',
+          'Agar alamat MAC tidak perlu digunakan di kartu jaringan'
+        ],
+        correctAnswer: 1,
+        explanation: 'Kapasitas alamat 32-bit pada IPv4 semakin menipis seiring lonjakan perangkat internet. Alamat 128-bit milik IPv6 menyediakan ruang pengalamatan yang jauh lebih luas.',
+        reference: 'Bagian Pengalamatan: "...sedangkan IPv6 menggunakan 128-bit untuk mengatasi keterbatasan alamat IPv4."'
+      },
+      {
+        id: 'jk-ext-6',
+        type: 'mc',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Analisis masalah: Sebuah jaringan kantor mengalami kepadatan lalu lintas broadcast karena seluruh 500 komputer berada dalam satu segmen IP. Solusi konsep manakah yang paling tepat?',
+        options: [
+          'Mengganti seluruh alamat IP menjadi alamat MAC 48-bit',
+          'Melakukan subnetting untuk memecah jaringan menjadi beberapa subjaringan kecil',
+          'Menonaktifkan protokol DHCP dan memakai UDP',
+          'Mengubah topologi Star menjadi koneksi tanpa router'
+        ],
+        correctAnswer: 1,
+        explanation: 'Memecah satu jaringan besar menjadi beberapa subjaringan akan membatasi domain broadcast di tiap segmen. Hasilnya, lalu lintas jaringan menjadi lebih rapi dan efisien.',
+        reference: 'Bagian Pengalamatan: "Teknik subnetting digunakan untuk memecah satu jaringan besar menjadi beberapa subjaringan kecil... agar penggunaan alamat IP lebih efisien dan lalu lintas broadcast lebih terkendali."'
+      },
+      {
+        id: 'jk-ext-7',
+        type: 'short',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Sebutkan nama perangkat jaringan yang bekerja pada lapisan Network untuk memilih jalur terbaik antarjaringan menggunakan alamat IP!',
+        correctAnswer: ['router'],
+        displayAnswer: 'Router',
+        explanation: 'Router bertugas menghubungkan jaringan yang berbeda dan menentukan rute paket berdasarkan alamat IP tujuan. Perangkat ini beroperasi pada lapisan Network dalam model OSI.',
+        reference: 'Bagian Perangkat & Topologi: "...sedangkan Router bekerja pada lapisan Network untuk memilih jalur terbaik antarjaringan menggunakan alamat IP."'
+      },
+      {
+        id: 'jk-ext-8',
+        type: 'mc',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Perbedaan mendasar antara cara kerja Switch dan Router terletak pada informasi apa yang mereka periksa?',
+        options: [
+          'Switch membaca nama domain, Router membaca TLS/SSL',
+          'Switch membaca alamat MAC di Data Link, Router membaca alamat IP di Network',
+          'Switch membaca alamat IPv6, Router membaca bit fisik',
+          'Switch hanya dipakai di internet publik, Router hanya di kabel lokal'
+        ],
+        correctAnswer: 1,
+        explanation: 'Switch meneruskan frame di jaringan lokal berbekal alamat MAC pada lapisan Data Link. Sebaliknya, Router merutekan paket antarjaringan berbeda menggunakan alamat IP pada lapisan Network.',
+        reference: 'Bagian Perangkat & Topologi: "Switch bekerja pada lapisan Data Link menggunakan alamat MAC... sedangkan Router bekerja pada lapisan Network... menggunakan alamat IP."'
+      },
+      {
+        id: 'jk-ext-9',
+        type: 'mc',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Studi kasus: Di laboratorium komputer kampus yang memakai topologi Star, kabel LAN milik PC nomor 7 putus terinjak. Apa dampak yang terjadi pada PC nomor 1 sampai 6?',
+        options: [
+          'Semua PC ikut terputus dari jaringan',
+          'PC nomor 1 sampai 6 tetap terhubung normal melalui switch pusat',
+          'Router otomatis berubah menjadi alamat MAC',
+          'Koneksi hanya bisa berjalan jika memakai IPv6'
+        ],
+        correctAnswer: 1,
+        explanation: 'Setiap komputer pada topologi Star terhubung langsung ke switch pusat lewat kabel masing-masing. Gangguan pada satu cabang kabel tidak menghentikan komunikasi perangkat lainnya.',
+        reference: 'Bagian Perangkat & Topologi: "...karena setiap perangkat terhubung ke switch pusat sehingga kerusakan satu kabel tidak memutus koneksi perangkat lain."'
+      },
+      {
+        id: 'jk-ext-10',
+        type: 'short',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Sebutkan komponen keamanan jaringan yang menyaring paket masuk dan keluar berdasarkan aturan keamanan guna mencegah akses tidak sah!',
+        correctAnswer: ['firewall'],
+        displayAnswer: 'Firewall',
+        explanation: 'Firewall bertindak sebagai penjaga gerbang lalu lintas jaringan dengan memeriksa paket berdasarkan kebijakan keamanan. Lalu lintas yang mencurigakan atau tidak diizinkan akan diblokir.',
+        reference: 'Bagian Protokol & Keamanan: "...sedangkan Firewall menyaring paket masuk dan keluar berdasarkan aturan keamanan guna mencegah akses tidak sah ke dalam jaringan."'
+      },
+      {
+        id: 'jk-ext-11',
+        type: 'mc',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Troubleshooting: Pengguna bisa mengakses sebuah situs jika mengetikkan alamat IP-nya langsung, tetapi gagal saat mengetikkan nama domainnya. Layanan apa yang kemungkinan bermasalah?',
+        options: ['DHCP', 'DNS', 'Firewall TLS', 'Topologi Star'],
+        correctAnswer: 1,
+        explanation: 'Keberhasilan akses lewat alamat IP menandakan jalur jaringan sebenarnya aman. Kegagalan saat memakai nama domain menunjuk pada gangguan di server DNS yang menerjemahkan nama menjadi IP.',
+        reference: 'Bagian Protokol & Keamanan: "DNS (Domain Name System) bertugas menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP..."'
+      },
+      {
+        id: 'jk-ext-12',
+        type: 'short',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Apa nama protokol otomatis yang memberikan alamat IP kepada perangkat klien ketika baru terhubung ke jaringan? (tulis singkatannya)',
+        correctAnswer: ['dhcp', 'dynamic host configuration protocol'],
+        displayAnswer: 'DHCP (Dynamic Host Configuration Protocol)',
+        explanation: 'DHCP membagikan alamat IP secara dinamis kepada klien yang terhubung sehingga administrator tidak perlu mengatur satu per satu. Proses ini juga mencegah terjadinya duplikasi IP.',
+        reference: 'Bagian Protokol & Keamanan: "...sementara DHCP (Dynamic Host Configuration Protocol) memberikan konfigurasi IP secara otomatis kepada klien."'
+      },
+      {
+        id: 'jk-ext-13',
+        type: 'short',
+        topic: 'Model OSI & TCP/IP',
+        question: 'Berapa jumlah total lapisan pada model referensi OSI?',
+        correctAnswer: ['7', 'tujuh', '7 lapisan', 'tujuh lapisan'],
+        displayAnswer: '7 lapisan',
+        explanation: 'Model referensi OSI terdiri atas tujuh lapisan yang membagi tugas komunikasi jaringan secara terstruktur. Pembagian ini memudahkan interoperabilitas antarperangkat dari berbagai vendor.',
+        reference: 'Bagian Arsitektur Berlapis: "Model OSI memiliki 7 lapisan, yaitu Physical, Data Link, Network, Transport, Session, Presentation, dan Application."'
+      },
+      {
+        id: 'jk-ext-14',
+        type: 'short',
+        topic: 'Pengalamatan IP & Subnetting',
+        question: 'Berapa panjang bit alamat pada versi IP yang dibuat untuk menggantikan keterbatasan IPv4?',
+        correctAnswer: ['128', '128 bit', '128-bit'],
+        displayAnswer: '128-bit',
+        explanation: 'IPv6 menggunakan alamat sepanjang 128-bit, jauh lebih besar dibandingkan 32-bit pada IPv4. Ukuran tersebut menyediakan kombinasi alamat yang sangat melimpah.',
+        reference: 'Bagian Pengalamatan: "...sedangkan IPv6 menggunakan 128-bit untuk mengatasi keterbatasan alamat IPv4."'
+      },
+      {
+        id: 'jk-ext-15',
+        type: 'short',
+        topic: 'Perangkat & Topologi Jaringan',
+        question: 'Sebutkan nama topologi jaringan lokal modern di mana seluruh perangkat terhubung ke satu switch pusat!',
+        correctAnswer: ['star', 'topologi star', 'bintang'],
+        displayAnswer: 'Topologi Star',
+        explanation: 'Topologi Star menempatkan switch sebagai titik pusat penghubung semua perangkat. Susunan ini memudahkan pelacakan gangguan dan menjaga ketahanan jaringan jika satu kabel rusak.',
+        reference: 'Bagian Perangkat & Topologi: "Topologi Star menjadi pilihan populer di jaringan lokal (LAN) modern karena setiap perangkat terhubung ke switch pusat..."'
+      },
+      {
+        id: 'jk-ext-16',
+        type: 'short',
+        topic: 'Protokol & Keamanan Jaringan',
+        question: 'Sebutkan nama protokol web aman yang mengenkripsi pertukaran data menggunakan TLS/SSL!',
+        correctAnswer: ['https'],
+        displayAnswer: 'HTTPS',
+        explanation: 'HTTPS mengamankan pertukaran data antara peramban dan server web melalui enkripsi TLS/SSL. Dengan begitu, informasi penting tidak terbaca dalam bentuk teks polos.',
+        reference: 'Bagian Protokol & Keamanan: "Untuk menjaga keamanan komunikasi, protokol HTTPS mengenkripsi pertukaran data web menggunakan TLS/SSL..."'
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       FUNGSI AI UTAMA: generateQuestions(params)
+       - Tempat mengganti placeholder API dengan API LLM sungguhan.
+       - Memastikan soal bersumber dari materi & membatasi penjelasan <= 3 kalimat.
+       ------------------------------------------------------------------------ */
+    async function generateQuestions({
+      materialText,
+      count = 10,
+      type = 'mc',
+      focusTopic = null,
+      excludeQuestions = new Set()
+    }) {
+      
+      // 1. Jika API sungguhan diaktifkan, panggil endpoint AI
+      if (!API_CONFIG.useMock) {
+      return await callRealQuizAPI({ materialText, count, type, focusTopic, excludeQuestions });
+      }
+
+      // 2. Simulasi jeda singkat agar transisi UX terasa natural
+      await new Promise((resolve) => setTimeout(resolve, 650));
+
+      // 3. Cek apakah materi cocok dengan bank mock Jaringan Komputer
+      const lowerMat = materialText.toLowerCase();
+      const jarkomHits = ['osi', 'tcp/ip', 'subnet', 'router', 'switch', 'ipv4', 'jaringan komputer', 'dhcp', 'dns'].filter(
+        (kw) => lowerMat.includes(kw)
+      ).length;
+
+      if (jarkomHits >= 3) {
+        return selectFromMockJarkomBank({ materialText, count, type, focusTopic, excludeQuestions });
+      }
+
+      // 4. Jika user menempel materi topik lain dalam mode demo offline,
+      //    buat soal kontekstual langsung dari kalimat-kalimat materi user!
+      return generateContextualOfflineQuestions({ materialText, count, type, focusTopic, excludeQuestions });
+    }
+
+    /**
+     * PEMANGGILAN API AI SUNGGUHAN (Dengan Auto-Retry jika HTTP 503)
+     */
+    async function callRealQuizAPI({ materialText, count, type, focusTopic, excludeQuestions }) {
+      const typeInstruction =
+        type === 'mc'
+          ? 'Semua soal bertipe pilihan ganda ("mc") dengan tepat 4 opsi.'
+          : type === 'short'
+          ? 'Semua soal bertipe isian singkat ("short") dengan jawaban 1-3 kata kunci.'
+          : 'Campuran seimbang antara pilihan ganda ("mc") dan isian singkat ("short").';
+
+      const focusInstruction = focusTopic
+        ? `FOKUS KHUSUS pada topik "${focusTopic}" dengan sudut pandang BERBEDA (studi kasus, perbandingan, penerapan, atau troubleshooting). Jangan mengulang soal berikut: ${Array.from(excludeQuestions).slice(0, 15).join(' | ')}`
+        : 'Bagi soal secara merata ke beberapa subtopik yang ada di dalam materi.';
+
+      const prompt = `
+Kamu adalah RuangShiksha, pembuat kuis pendidikan berbahasa Indonesia.
+Buat tepat ${count} soal HANYA berdasarkan materi di bawah ini.
+${typeInstruction}
+${focusInstruction}
+
+Kembalikan HANYA JSON array valid tanpa teks tambahan dengan struktur tiap elemen:
+{
+  "type": "mc" atau "short",
+  "topic": "nama subtopik singkat",
+  "question": "pertanyaan jelas dalam bahasa Indonesia",
+  "options": ["opsi 1", "opsi 2", "opsi 3", "opsi 4"], // wajib 4 elemen jika mc, kosong [] jika short
+  "correctAnswer": 0, // indeks 0-3 jika mc, atau array string kata kunci lowercase jika short
+  "displayAnswer": "teks jawaban benar", // opsional untuk short
+  "explanation": "penjelasan singkat MAKSIMAL 3 kalimat.",
+  "reference": "kutipan atau rujukan bagian materi yang relevan."
+}
+
+MATERI:
+"""
+${materialText.slice(0, 14000)}
+"""`;
+
+      const response = await fetch(API_CONFIG.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Permintaan API gagal (HTTP ${response.status}).`);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('Format soal dari AI tidak valid.');
+      }
+
+      return parsed.map((item, idx) => normalizeQuestionObject(item, idx));
+    }
+
+    function normalizeQuestionObject(item, idx) {
+      return {
+        id: item.id || `ai-${Date.now()}-${idx}`,
+        type: item.type === 'short' ? 'short' : 'mc',
+        topic: String(item.topic || 'Materi Utama').trim(),
+        question: String(item.question || '').trim(),
+        options: Array.isArray(item.options) ? item.options.slice(0, 4) : [],
+        correctAnswer: item.correctAnswer,
+        displayAnswer: item.displayAnswer || '',
+        explanation: limitSentences(String(item.explanation || ''), 3),
+        reference: String(item.reference || 'Berdasarkan materi yang diberikan.').trim()
+      };
+    }
+
+    function limitSentences(text, maxSentences = 3) {
+      const parts = text
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return parts.slice(0, maxSentences).join(' ');
+    }
+
+    // Pemilihan cerdas dari bank mock Jaringan Komputer
+    function selectFromMockJarkomBank({ materialText, count, type, focusTopic, excludeQuestions }) {
+      const combined = [...MOCK_JARKOM_CORE, ...MOCK_JARKOM_EXTRA];
+
+      let pool = combined.filter((q) => !excludeQuestions.has(q.question.toLowerCase()));
+      if (focusTopic) {
+        const topicMatches = pool.filter((q) => q.topic === focusTopic);
+        if (topicMatches.length >= count) {
+          pool = topicMatches;
+        } else {
+          const generatedAngles = buildNewAngleJarkomQuestions(focusTopic, count - topicMatches.length, excludeQuestions);
+          pool = [...topicMatches, ...generatedAngles];
+          if (pool.length < count && materialText) {
+            try {
+              const extraFromText = generateContextualOfflineQuestions({
+                materialText,
+                count: count - pool.length,
+                type,
+                focusTopic,
+                excludeQuestions
+              });
+              pool = [...pool, ...extraFromText];
+            } catch (_) {}
+          }
+        }
+      }
+
+      let selected = [];
+      if (type === 'mc') {
+        selected = pool.filter((q) => q.type === 'mc');
+        if (selected.length < count) {
+          const converted = pool
+            .filter((q) => q.type === 'short')
+            .map((q) => convertShortToMcMock(q));
+          selected = [...selected, ...converted];
+        }
+      } else if (type === 'short') {
+        selected = pool.filter((q) => q.type === 'short');
+        if (selected.length < count) {
+          const converted = pool
+            .filter((q) => q.type === 'mc')
+            .map((q) => convertMcToShortMock(q));
+          selected = [...selected, ...converted];
+        }
+      } else {
+        const mcs = pool.filter((q) => q.type === 'mc');
+        const shorts = pool.filter((q) => q.type === 'short');
+        let i = 0;
+        while (selected.length < count && (i < mcs.length || i < shorts.length)) {
+          if (i < mcs.length) selected.push(mcs[i]);
+          if (selected.length < count && i < shorts.length) selected.push(shorts[i]);
+          i++;
+        }
+        if (selected.length < count) {
+          const leftover = pool.filter((q) => !selected.includes(q));
+          selected = [...selected, ...leftover];
+        }
+      }
+
+      if (!focusTopic && type === 'mc' && count === 10 && excludeQuestions.size === 0) {
+        return MOCK_JARKOM_CORE.map((q, i) => normalizeQuestionObject(q, i));
+      }
+
+      return selected.slice(0, count).map((q, i) => normalizeQuestionObject(q, i));
+    }
+
+    function convertMcToShortMock(q) {
+      const answerText = q.options[q.correctAnswer] || '';
+      const shortKey = answerText.replace(/\(.*?\)/g, '').trim().toLowerCase();
+      return {
+        ...q,
+        id: `${q.id}-short`,
+        type: 'short',
+        question: `Isian singkat (${q.topic}): ${q.question.replace(/\?$/, '')} — tuliskan jawaban utamanya!`,
+        options: [],
+        correctAnswer: [shortKey],
+        displayAnswer: answerText
+      };
+    }
+
+    function convertShortToMcMock(q) {
+      const mainAns = q.displayAnswer || (Array.isArray(q.correctAnswer) ? q.correctAnswer[0] : q.correctAnswer);
+      const distractors = ['ICMP', 'ARP', 'Repeater', 'Topologi Ring', 'SNMP', 'FTP'].filter(
+        (d) => d.toLowerCase() !== String(mainAns).toLowerCase()
+      );
+      const options = [mainAns, ...distractors.slice(0, 3)];
+      return {
+        ...q,
+        id: `${q.id}-mc`,
+        type: 'mc',
+        options,
+        correctAnswer: 0
+      };
+    }
+
+    function buildNewAngleJarkomQuestions(topic, needed, excludeQuestions) {
+      const templatesByTopic = {
+        'Model OSI & TCP/IP': [
+          {
+            type: 'mc',
+            question: 'Dalam skenario panggilan video (VoIP) real-time, mengapa UDP lebih dipilih dibandingkan TCP?',
+            options: [
+              'UDP memprioritaskan kecepatan tanpa jeda pengiriman ulang paket',
+              'UDP memiliki 7 lapisan sedangkan TCP hanya 4 lapisan',
+              'UDP melakukan enkripsi TLS secara bawaan',
+              'UDP hanya bekerja menggunakan alamat MAC 48-bit'
+            ],
+            correctAnswer: 0,
+            explanation: 'Panggilan suara maupun video langsung membutuhkan aliran data yang cepat agar tidak patah-patah. UDP menghindari overhead pengecekan ulang koneksi seperti pada TCP.',
+            reference: 'Bagian Lapisan Transport: "...serta UDP yang bersifat connectionless dan berfokus pada kecepatan..."'
+          }
+        ],
+        'Pengalamatan IP & Subnetting': [
+          {
+            type: 'mc',
+            question: 'Manakah perbandingan ukuran bit yang tepat antara IPv4, alamat MAC, dan IPv6?',
+            options: [
+              'IPv4 = 32-bit, MAC = 48-bit, IPv6 = 128-bit',
+              'IPv4 = 48-bit, MAC = 32-bit, IPv6 = 64-bit',
+              'IPv4 = 32-bit, MAC = 128-bit, IPv6 = 48-bit',
+              'IPv4 = 64-bit, MAC = 48-bit, IPv6 = 128-bit'
+            ],
+            correctAnswer: 0,
+            explanation: 'Setiap standar pengalamatan punya panjang bit berbeda sesuai fungsinya. IPv4 memakai 32-bit, MAC memakai 48-bit di NIC, dan IPv6 memakai 128-bit.',
+            reference: 'Bagian Pengalamatan: menyebutkan IPv4 (32-bit), IPv6 (128-bit), dan MAC (48-bit).'
+          }
+        ],
+        'Perangkat & Topologi Jaringan': [
+          {
+            type: 'mc',
+            question: 'Jika dua gedung kampus memiliki segmen IP berbeda dan harus saling terhubung, perangkat manakah yang wajib menghubungkan keduanya?',
+            options: ['Router', 'Switch standar saja', 'Kabel tanpa NIC', 'Server DNS lokal'],
+            correctAnswer: 0,
+            explanation: 'Router bekerja di lapisan Network untuk menghubungkan dan mencari rute antarjaringan berbeda berdasarkan IP. Switch hanya meneruskan frame di dalam segmen lokal.',
+            reference: 'Bagian Perangkat & Topologi: "...Router bekerja pada lapisan Network untuk memilih jalur terbaik antarjaringan menggunakan alamat IP."'
+          }
+        ],
+        'Protokol & Keamanan Jaringan': [
+          {
+            type: 'mc',
+            question: 'Mengapa pengguna internet tidak perlu menghafal angka IP seperti 192.168.1.1 saat membuka situs web?',
+            options: [
+              'Karena layanan DNS menerjemahkan nama domain menjadi alamat IP',
+              'Karena topologi Star menyembunyikan angka IP',
+              'Karena Firewall mengganti alamat IP menjadi huruf',
+              'Karena UDP mengirim data tanpa alamat tujuan'
+            ],
+            correctAnswer: 0,
+            explanation: 'DNS memudahkan manusia mengakses sumber daya jaringan lewat nama domain yang deskriptif. Di balik layar, DNS mengonversinya menjadi alamat IP tujuan.',
+            reference: 'Bagian Protokol & Keamanan: "DNS (Domain Name System) bertugas menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP..."'
+          }
+        ]
+      };
+
+      const candidates = templatesByTopic[topic] || [];
+      const results = [];
+      for (const item of candidates) {
+        if (!excludeQuestions.has(item.question.toLowerCase()) && results.length < needed) {
+          results.push({ ...item, topic, id: `angle-${Date.now()}-${results.length}` });
+        }
+      }
+      return results;
+    }
+
+    // Generator lokal cerdas dari materi kustom user
+    function generateContextualOfflineQuestions({ materialText, count, type, focusTopic, excludeQuestions }) {
+      const rawParagraphs = cleanExtractedText(materialText)
+        .split(/\n\s*\n/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      const sentenceEntries = [];
+      const fallbackTopics = ['Konsep Dasar', 'Mekanisme & Fungsi', 'Komponen & Struktur', 'Penerapan & Analisis'];
+
+      (rawParagraphs.length > 0 ? rawParagraphs : [materialText]).forEach((para, pIdx) => {
+        const cleanPara = para.replace(/\s+/g, ' ').trim();
+        const topicLabel = extractParagraphTopic(cleanPara, fallbackTopics[pIdx % fallbackTopics.length]);
+        const sents = cleanPara
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter((s) => s.split(/\s+/).length >= 6);
+        sents.forEach((s) => {
+          sentenceEntries.push({ sentence: s, topic: focusTopic || topicLabel });
+        });
+      });
+
+      if (sentenceEntries.length === 0) {
+        throw new Error('Materi tidak memiliki kalimat utuh yang cukup untuk dijadikan soal.');
+      }
+
+      const keywordPool = extractMeaningfulKeywords(materialText);
+      const candidates = [];
+
+      sentenceEntries.forEach(({ sentence, topic }, idx) => {
+        const defMatch = sentence.match(/^([^,.]{3,65}?)\s+(?:adalah|merupakan|yaitu|yakni|ialah|disebut)\s+(.{15,})[.!?]?$/i);
+        const funcMatch = sentence.match(/^([^,.]{3,65}?)\s+(?:berfungsi untuk|bertujuan untuk|digunakan untuk|dipakai untuk|bertugas|berperan untuk|berperan dalam)\s+(.{12,})[.!?]?$/i);
+        const causeMatch = sentence.match(/^(.{15,}?)\s+(?:karena|sebab|sehingga|akibatnya|agar|supaya)\s+(.{12,})[.!?]?$/i);
+        const listMatch = sentence.match(/^([^,.]{3,65}?)\s+(?:terdiri dari|terbagi menjadi|meliputi|mencakup|memiliki\s+\d+\s+\w+(?:\s+\w+)?\s*(?:yaitu|:)?)\s+(.{12,})[.!?]?$/i);
+
+        if (defMatch) {
+          const subject = stripDiscoursePrefix(cleanPhrase(defMatch[1]));
+          const definition = cleanPhrase(defMatch[2]);
+          if (subject.length >= 3 && definition.length >= 15) {
+            candidates.push({
+              kind: 'def-mc',
+              type: 'mc',
+              topic,
+              subject,
+              correctClause: capitalizeFirst(definition),
+              question: `Berdasarkan materi, manakah penjelasan yang tepat mengenai "${subject}"?`,
+              explanation: `Dalam materi dijelaskan bahwa ${subject} adalah ${definition}. Pemahaman definisi ini menjadi dasar untuk membedakannya dari konsep lain.`,
+              reference: `"${sentence}"`
+            });
+            if (isConciseShortTerm(subject) && !/^dengan\b/i.test(definition)) {
+              candidates.push({
+                kind: 'def-short',
+                type: 'short',
+                topic,
+                question: `Berdasarkan materi, istilah atau konsep apakah yang dimaksud sebagai ${lowercaseFirst(definition)}?`,
+                correctAnswer: buildShortVariants(subject),
+                displayAnswer: subject,
+                explanation: `Konsep yang sesuai dengan penjelasan tersebut adalah "${subject}". Istilah ini tercantum langsung pada kalimat rujukan di materi.`,
+                reference: `"${sentence}"`
+              });
+            }
+          }
+        }
+
+        if (funcMatch) {
+          const actor = stripDiscoursePrefix(cleanPhrase(funcMatch[1]));
+          const purpose = cleanPhrase(funcMatch[2]);
+          candidates.push({
+            kind: 'func-mc',
+            type: 'mc',
+            topic,
+            subject: actor,
+            correctClause: capitalizeFirst(purpose),
+            question: `Menurut materi, apa peran atau fungsi utama dari "${actor}"?`,
+            explanation: `Materi menyebutkan bahwa ${actor} berperan untuk ${purpose}.`,
+            reference: `"${sentence}"`
+          });
+          if (isConciseShortTerm(actor)) {
+            candidates.push({
+              kind: 'func-short',
+              type: 'short',
+              topic,
+              question: `Konsep atau komponen manakah pada materi yang bertugas untuk ${lowercaseFirst(purpose)}?`,
+              correctAnswer: buildShortVariants(actor),
+              displayAnswer: actor,
+              explanation: `Pada materi dijelaskan bahwa pihak atau komponen yang menjalankan fungsi tersebut adalah "${actor}".`,
+              reference: `"${sentence}"`
+            });
+          }
+        }
+
+        if (causeMatch) {
+          const leftClause = cleanPhrase(causeMatch[1]);
+          const rightClause = cleanPhrase(causeMatch[2]);
+          const connector = sentence.match(/\b(karena|sebab|sehingga|akibatnya|agar|supaya)\b/i)?.[1]?.toLowerCase() || 'sehingga';
+          const askWhy = connector === 'karena' || connector === 'sebab';
+          candidates.push({
+            kind: 'cause-mc',
+            type: 'mc',
+            topic,
+            subject: leftClause,
+            correctClause: capitalizeFirst(rightClause),
+            question: askWhy
+              ? `Mengapa "${lowercaseFirst(leftClause)}" terjadi menurut materi?`
+              : `Apa tujuan atau dampak dari "${lowercaseFirst(leftClause)}" sesuai materi?`,
+            explanation: `Materi menyatakan hubungan langsung: ${sentence}`,
+            reference: `"${sentence}"`
+          });
+        }
+
+        if (listMatch) {
+          const whole = cleanPhrase(listMatch[1]);
+          const partsText = cleanPhrase(listMatch[2]);
+          candidates.push({
+            kind: 'list-mc',
+            type: 'mc',
+            topic,
+            subject: whole,
+            correctClause: capitalizeFirst(partsText),
+            question: `Berdasarkan materi, manakah rincian komponen atau cakupan yang tepat untuk "${whole}"?`,
+            explanation: `Sesuai materi, ${whole} mencakup ${partsText}.`,
+            reference: `"${sentence}"`
+          });
+        }
+
+        candidates.push({
+          kind: 'fact-mc',
+          type: 'mc',
+          topic,
+          subject: `Fakta ${idx + 1}`,
+          correctClause: sentence,
+          isFullSentenceFact: true,
+          question: `Manakah pernyataan di bawah ini yang paling sesuai dengan isi materi pada bagian "${topic}"?`,
+          explanation: `Pernyataan benar tersebut dikutip langsung dari isi materi. Pilihan lainnya memuat istilah atau makna yang tidak sesuai dengan teks.`,
+          reference: `"${sentence}"`
+        });
+
+        const words = sentence.split(/\s+/);
+        const targetCandidates = words
+          .map((w) => w.replace(/[^a-zA-Z0-9À-ÿ-]/g, ''))
+          .filter((w) => w.length >= 5 && !STOPWORDS_ID.has(w.toLowerCase()));
+        if (targetCandidates.length > 0) {
+          const kw = targetCandidates[Math.floor(targetCandidates.length / 2)];
+          const contextSnippet = sentence.replace(new RegExp(`\\b${escapeRegex(kw)}\\b`, 'i'), '[...]');
+          candidates.push({
+            kind: 'kw-short',
+            type: 'short',
+            topic,
+            question: `Sebutkan istilah kunci dari materi yang tepat untuk menggantikan tanda [...] pada konteks ini: "${contextSnippet}"`,
+            correctAnswer: [kw.toLowerCase()],
+            displayAnswer: kw,
+            explanation: `Istilah yang dimaksud pada bagian materi tersebut adalah "${kw}".`,
+            reference: `"${sentence}"`
+          });
+        }
+      });
+
+      const clausePool = candidates
+        .filter((c) => c.type === 'mc' && c.correctClause && !c.isFullSentenceFact)
+        .map((c) => c.correctClause);
+
+      const finalized = candidates
+        .filter((c) => !excludeQuestions.has(c.question.toLowerCase()))
+        .map((c, idx) => {
+          if (c.type === 'short') {
+            return normalizeQuestionObject(c, idx);
+          }
+
+          let distractors = [];
+          if (c.isFullSentenceFact) {
+            distractors = buildContrastStatementDistractors(c.correctClause, keywordPool, sentenceEntries);
+          } else {
+            distractors = clausePool.filter(
+              (cl) => cl.toLowerCase() !== c.correctClause.toLowerCase()
+            );
+            distractors = shuffleArray(Array.from(new Set(distractors))).slice(0, 3);
+            let padIdx = 0;
+            while (distractors.length < 3 && padIdx < sentenceEntries.length) {
+              const altSent = sentenceEntries[(idx + padIdx + 1) % sentenceEntries.length].sentence;
+              const shortAlt = altSent.length > 110 ? altSent.slice(0, 107) + '...' : altSent;
+              if (shortAlt.toLowerCase() !== c.correctClause.toLowerCase() && !distractors.includes(shortAlt)) {
+                distractors.push(shortAlt);
+              }
+              padIdx++;
+            }
+            while (distractors.length < 3) {
+              distractors.push(`Pernyataan yang tidak tercantum dalam materi (${distractors.length + 1})`);
+            }
+          }
+
+          const options = shuffleArray([c.correctClause, ...distractors.slice(0, 3)]);
+          return normalizeQuestionObject({
+            ...c,
+            options,
+            correctAnswer: options.indexOf(c.correctClause)
+          }, idx);
+        });
+
+      const nonFactMcs = finalized.filter((q) => q.type === 'mc' && !q.question.includes('Manakah pernyataan di bawah ini'));
+      const factMcs = finalized.filter((q) => q.type === 'mc' && q.question.includes('Manakah pernyataan di bawah ini'));
+      const nonBlankShorts = finalized.filter((q) => q.type === 'short' && !q.question.includes('[...]'));
+      const kwShorts = finalized.filter((q) => q.type === 'short' && q.question.includes('[...]'));
+
+      const mcOrdered = interleaveArrays(nonFactMcs, factMcs);
+      const shortOrdered = interleaveArrays(nonBlankShorts, kwShorts);
+
+      let result = [];
+      if (type === 'mc') {
+        result = mcOrdered;
+      } else if (type === 'short') {
+        result = shortOrdered;
+      } else {
+        result = interleaveArrays(mcOrdered, shortOrdered);
+      }
+
+      const seenQ = new Set();
+      result = result.filter((q) => {
+        const key = q.question.toLowerCase();
+        if (seenQ.has(key)) return false;
+        seenQ.add(key);
+        return true;
+      });
+
+      if (result.length === 0) {
+        throw new Error('Tidak dapat membuat soal baru yang belum pernah ditanyakan dari materi tersebut.');
+      }
+      return result.slice(0, count);
+    }
+
+    function interleaveArrays(a, b) {
+      const out = [];
+      const maxLen = Math.max(a.length, b.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (i < a.length) out.push(a[i]);
+        if (i < b.length) out.push(b[i]);
+      }
+      return out;
+    }
+
+    function extractParagraphTopic(paragraph, fallback) {
+      const firstSentence = paragraph.split(/(?<=[.!?])\s+/)[0] || '';
+      const defHead = firstSentence.match(/^([^,.]{3,42}?)\s+(?:adalah|merupakan|yaitu|berfungsi)\b/i);
+      if (defHead) return cleanPhrase(defHead[1]);
+      const words = firstSentence
+        .replace(/[^a-zA-Z0-9À-ÿ\s-]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4 && !STOPWORDS_ID.has(w.toLowerCase()));
+      if (words.length >= 2) return words.slice(0, 3).join(' ');
+      return fallback;
+    }
+
+    function cleanExtractedText(str) {
+      return String(str || '')
+        .replace(/[ \t]+([.,;:!?])/g, '$1')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+    }
+
+    function stripDiscoursePrefix(str) {
+      return String(str || '')
+        .replace(/^(?:adapun|sedangkan|sementara itu|selain itu|oleh karena itu|dengan demikian|jadi|artinya|yaitu|pada dasarnya|secara umum)[,\s]+/i, '')
+        .trim();
+    }
+
+    function isConciseShortTerm(phrase) {
+      const clean = cleanPhrase(phrase);
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length === 0 || words.length > 4 || clean.length > 36) return false;
+      if (/^(?:prinsip|cara|hal|proses tersebut|hal ini|kegiatan|tahap ini|bagian ini)\b/i.test(clean)) return false;
+      return true;
+    }
+
+    function cleanPhrase(str) {
+      return String(str || '').replace(/^[\s,:-]+|[\s,.;:!?]+$/g, '').trim();
+    }
+
+    function capitalizeFirst(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function lowercaseFirst(str) {
+      if (!str) return '';
+      return str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
+    function buildShortVariants(phrase) {
+      const clean = cleanPhrase(phrase);
+      const withoutParens = clean.replace(/\(.*?\)/g, '').trim();
+      const inParens = clean.match(/\(([^)]+)\)/)?.[1]?.trim();
+      const variants = [clean.toLowerCase()];
+      if (withoutParens && withoutParens.toLowerCase() !== clean.toLowerCase()) {
+        variants.push(withoutParens.toLowerCase());
+      }
+      if (inParens) variants.push(inParens.toLowerCase());
+      return Array.from(new Set(variants));
+    }
+
+    function buildContrastStatementDistractors(correctSentence, keywordPool, sentenceEntries) {
+      const distractors = [];
+      const words = correctSentence
+        .replace(/[^a-zA-Z0-9À-ÿ\s-]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 5 && !STOPWORDS_ID.has(w.toLowerCase()));
+
+      for (let i = 0; i < 3; i++) {
+        const target = words[i % Math.max(1, words.length)];
+        const replacement = keywordPool.find(
+          (k) => target && k.toLowerCase() !== target.toLowerCase() && !correctSentence.toLowerCase().includes(k.toLowerCase())
+        );
+        if (target && replacement) {
+          const mutated = correctSentence.replace(new RegExp(`\\b${escapeRegex(target)}\\b`), replacement);
+          if (mutated !== correctSentence && !distractors.includes(mutated)) {
+            distractors.push(mutated);
+            continue;
+          }
+        }
+        if (/\badalah\b/i.test(correctSentence)) {
+          const neg = correctSentence.replace(/\badalah\b/i, 'bukan merupakan');
+          if (!distractors.includes(neg)) {
+            distractors.push(neg);
+            continue;
+          }
+        }
+        const fallbackSent = sentenceEntries[(i + 1) % sentenceEntries.length]?.sentence || '';
+        const mutatedFallback = fallbackSent
+          ? `Kebalikannya, ${lowercaseFirst(fallbackSent)}`
+          : `Pernyataan yang bertentangan dengan materi (${i + 1})`;
+        distractors.push(mutatedFallback);
+      }
+      return distractors;
+    }
+
+    const STOPWORDS_ID = new Set([
+      'adalah', 'untuk', 'dengan', 'dalam', 'sebagai', 'bahwa', 'karena', 'sehingga',
+      'tersebut', 'melalui', 'antara', 'dapat', 'lebih', 'sebuah', 'atau', 'pada',
+      'dari', 'yang', 'tidak', 'akan', 'juga', 'secara', 'sementara', 'setiap', 'hanya',
+      'mengandung', 'melakukan', 'memiliki', 'menjadi', 'memberikan', 'menggunakan',
+      'menghasilkan', 'berlangsung', 'berjalan', 'berbeda', 'seperti', 'merupakan',
+      'berfungsi', 'bertujuan', 'digunakan', 'dipakai', 'sekitar', 'sangat', 'serta'
+    ]);
+
+    function extractMeaningfulKeywords(text) {
+      const freq = new Map();
+      text
+        .replace(/[^a-zA-Z0-9À-ÿ\s-]/g, ' ')
+        .split(/\s+/)
+        .forEach((w) => {
+          const clean = w.trim();
+          const low = clean.toLowerCase();
+          if (clean.length >= 5 && !STOPWORDS_ID.has(low)) {
+            if (!freq.has(low)) freq.set(low, clean);
+          }
+        });
+      return Array.from(freq.values());
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ========================================================================
+       BAGIAN 3: FUNGSI PENILAIAN & PELACAKAN SKOR PER TOPIK (OLEH KODE)
+       ======================================================================== */
+    const SHORT_FILLER_WORDS = new Set([
+      'yang', 'adalah', 'merupakan', 'yaitu', 'yakni', 'untuk', 'dengan', 'pada',
+      'dari', 'di', 'ke', 'dan', 'atau', 'dapat', 'bisa', 'secara', 'sebagai',
+      'hal', 'cara', 'adapun', 'tersebut', 'ini', 'itu', 'nya', 'agar', 'supaya'
+    ]);
+
+    const SYNONYM_GROUPS = [
+      ['ubah', 'ganti', 'balik', 'tukar', 'rubah', 'konversi'],
+      ['arah', 'posisi', 'orientasi'],
+      ['putar', 'rotasi', 'gerak', 'alir', 'arus'],
+      ['fungsi', 'guna', 'peran', 'tugas', 'manfaat'],
+      ['cepat', 'laju', 'kecepatan'],
+      ['buat', 'hasil', 'bentuk', 'cipta'],
+      ['hubung', 'sambung', 'kait'],
+      ['saring', 'filter', 'seleksi'],
+      ['kirim', 'salur', 'teruskan', 'transmisi'],
+      ['simpan', 'tampung', 'rekam']
+    ];
+
+    function stemIndonesianWord(word) {
+      let w = word.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (w.length <= 3) return w;
+      w = w.replace(/^(?:meng|meny|men|mem|me|peng|peny|pen|pem|pe|ber|ter|per|di|ke|se)/, '');
+      if (w.length > 4) {
+        w = w.replace(/(?:kan|an|nya|lah|kah)$/, '');
+      }
+      for (let g = 0; g < SYNONYM_GROUPS.length; g++) {
+        if (SYNONYM_GROUPS[g].some((syn) => w === syn || w.startsWith(syn) || syn.startsWith(w))) {
+          return `__syn${g}`;
+        }
+      }
+      return w;
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function evaluateAnswer(question, userAnswer) {
+      if (question.type === 'mc') {
+        const isCorrect = Number(userAnswer) === Number(question.correctAnswer);
+        return {
+          isCorrect,
+          correctText: question.options[question.correctAnswer]
+        };
+      }
+
+      const normalize = (val) =>
+        String(val || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[.,/#!$%^&*;:{}=\-_`~()"]/g, ' ')
+          .replace(/\s+/g, ' ');
+
+      const toMeaningTokens = (val) =>
+        normalize(val)
+          .split(' ')
+          .filter((w) => w && !SHORT_FILLER_WORDS.has(w))
+          .map(stemIndonesianWord)
+          .filter(Boolean);
+
+      const userNorm = normalize(userAnswer);
+      const userCompact = userNorm.replace(/\s+/g, '');
+      const userTokens = toMeaningTokens(userAnswer);
+
+      const acceptedList = Array.isArray(question.correctAnswer)
+        ? question.correctAnswer
+        : [question.correctAnswer];
+
+      const isCorrect = acceptedList.some((acc) => {
+        const accNorm = normalize(acc);
+        const accCompact = accNorm.replace(/\s+/g, '');
+        if (!userNorm || !accNorm) return false;
+
+        if (userNorm === accNorm || userCompact === accCompact) return true;
+
+        if (userNorm.length >= 3 && accNorm.length >= 3) {
+          if (userNorm.includes(accNorm) || (accNorm.includes(userNorm) && userNorm.length >= accNorm.length * 0.55)) {
+            return true;
+          }
+        }
+
+        if (userCompact.length >= 4 && accCompact.length >= 4 && Math.abs(userCompact.length - accCompact.length) <= 2) {
+          const dist = levenshteinDistance(userCompact, accCompact);
+          const maxAllowed = accCompact.length >= 7 ? 2 : 1;
+          if (dist <= maxAllowed) return true;
+        }
+
+        const accTokens = toMeaningTokens(acc);
+        if (accTokens.length > 0 && userTokens.length > 0) {
+          const accSet = new Set(accTokens);
+          const userSet = new Set(userTokens);
+          let matched = 0;
+          userSet.forEach((ut) => {
+            if (accSet.has(ut)) {
+              matched += 1;
+            } else if (ut.length >= 4) {
+              for (const at of accSet) {
+                if (at.length >= 4 && !at.startsWith('__syn') && !ut.startsWith('__syn') && levenshteinDistance(ut, at) <= 1) {
+                  matched += 1;
+                  break;
+                }
+              }
+            }
+          });
+          const recall = matched / accSet.size;
+          const precision = matched / userSet.size;
+          if (recall >= 0.6 || (matched >= 2 && precision >= 0.65)) {
+            return true;
+          }
+        }
+
+        return false;
+      });
+
+      return {
+        isCorrect,
+        correctText: question.displayAnswer || acceptedList[0]
+      };
+    }
+
+    function recordTopicScore(topicName, isCorrect) {
+      if (!state.topicScores[topicName]) {
+        state.topicScores[topicName] = { correct: 0, total: 0, percentage: 0 };
+      }
+      const entry = state.topicScores[topicName];
+      entry.total += 1;
+      if (isCorrect) entry.correct += 1;
+      entry.percentage = Math.round((entry.correct / entry.total) * 100);
+    }
+
+    function getWeakestTopicInfo() {
+      const entries = Object.entries(state.topicScores);
+      if (entries.length === 0) return null;
+
+      entries.sort((a, b) => a[1].percentage - b[1].percentage || b[1].total - a[1].total);
+      const [topic, stats] = entries[0];
+      return { topic, ...stats };
+    }
+
+    function countWords(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    /* ========================================================================
+       BAGIAN 4: FUNGSI RENDER UI & NAVIGASI LAYAR
+       ======================================================================== */
+    const screens = {
+      home: document.getElementById('screen-home'),
+      settings: document.getElementById('screen-settings'),
+      loading: document.getElementById('screen-loading'),
+      quiz: document.getElementById('screen-quiz'),
+      results: document.getElementById('screen-results')
+    };
+
+    const el = {
+      materialInput: document.getElementById('material-input'),
+      wordCounter: document.getElementById('word-counter'),
+      fileUpload: document.getElementById('file-upload'),
+      fileStatus: document.getElementById('file-status'),
+      homeAlert: document.getElementById('home-alert'),
+      homeAlertText: document.getElementById('home-alert-text'),
+      settingsAlert: document.getElementById('settings-alert'),
+      settingsAlertText: document.getElementById('settings-alert-text'),
+      quizAlert: document.getElementById('quiz-alert'),
+      quizAlertText: document.getElementById('quiz-alert-text'),
+      resultsAlert: document.getElementById('results-alert'),
+      resultsAlertText: document.getElementById('results-alert-text'),
+
+      progressText: document.getElementById('progress-text'),
+      progressBar: document.getElementById('quiz-progress-bar'),
+      progressFill: document.getElementById('quiz-progress-fill'),
+      streakBadge: document.getElementById('streak-badge'),
+      drillBadge: document.getElementById('drill-badge'),
+      drillStopRow: document.getElementById('drill-stop-row'),
+
+      questionCard: document.getElementById('question-card'),
+      questionTopic: document.getElementById('question-topic'),
+      questionText: document.getElementById('question-text'),
+      mcContainer: document.getElementById('mc-container'),
+      shortContainer: document.getElementById('short-container'),
+      shortInput: document.getElementById('short-answer-input'),
+      btnSubmitShort: document.getElementById('btn-submit-short'),
+      keyboardHint: document.getElementById('keyboard-hint'),
+
+      feedbackCard: document.getElementById('feedback-card'),
+      feedbackHeader: document.getElementById('feedback-header'),
+      feedbackAnswerReveal: document.getElementById('feedback-answer-reveal'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+      feedbackReference: document.getElementById('feedback-reference'),
+      claimCorrectRow: document.getElementById('claim-correct-row'),
+      btnClaimCorrect: document.getElementById('btn-claim-correct'),
+      btnNextQuestion: document.getElementById('btn-next-question'),
+
+      scoreCircleFg: document.getElementById('score-circle-fg'),
+      resultScorePct: document.getElementById('result-score-pct'),
+      resultScoreFraction: document.getElementById('result-score-fraction'),
+      resultsTitle: document.getElementById('results-title'),
+      resultCaption: document.getElementById('result-caption'),
+      weakestBox: document.getElementById('weakest-box'),
+      weakestIcon: document.getElementById('weakest-icon'),
+      weakestTitle: document.getElementById('weakest-title'),
+      weakestDesc: document.getElementById('weakest-desc'),
+      topicChart: document.getElementById('topic-chart'),
+      btnPracticeWeak: document.getElementById('btn-practice-weak')
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, section]) => {
+        section.classList.toggle('active', key === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showAlert(boxEl, textEl, message) {
+      textEl.textContent = message;
+      boxEl.classList.add('show');
+    }
+
+    function hideAlert(boxEl) {
+      boxEl.classList.remove('show');
+    }
+
+    function updateWordCounterUI() {
+      const words = countWords(el.materialInput.value);
+      el.wordCounter.textContent = `${words} / 200 kata`;
+      el.wordCounter.classList.toggle('ready', words >= 200);
+      if (words >= 200) hideAlert(el.homeAlert);
+    }
+
+    function renderQuizQuestion() {
+      const total = state.questions.length;
+      const q = state.questions[state.currentIndex];
+      state.answeredCurrent = false;
+      state.claimedCurrentCorrect = false;
+
+      if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
+
+      el.questionCard.classList.remove('question-animate');
+      void el.questionCard.offsetWidth;
+      el.questionCard.classList.add('question-animate');
+
+      const currentNum = state.currentIndex + 1;
+      const pct = Math.round((state.currentIndex / total) * 100);
+      el.progressText.textContent = `Soal ${currentNum} dari ${total}`;
+      el.progressBar.setAttribute('aria-valuenow', String(pct));
+      el.progressFill.style.width = `${pct}%`;
+      el.streakBadge.textContent = `🔥 ${state.streak} beruntun`;
+
+      if (state.isWeakDrillMode) {
+        const topicData = state.topicScores[state.weakDrillTargetTopic];
+        const topicPct = topicData ? topicData.percentage : 0;
+        el.drillBadge.style.display = 'inline-flex';
+        el.drillBadge.textContent = `🎯 Fokus: ${state.weakDrillTargetTopic} (${topicPct}% / Target 80%)`;
+        el.drillStopRow.style.display = 'flex';
+      } else {
+        el.drillBadge.style.display = 'none';
+        el.drillStopRow.style.display = 'none';
+      }
+
+      el.questionTopic.textContent = `📌 ${q.topic}`;
+      el.questionText.textContent = q.question;
+      el.feedbackCard.style.display = 'none';
+      hideAlert(el.quizAlert);
+
+      if (q.type === 'mc') {
+        el.mcContainer.style.display = 'flex';
+        el.shortContainer.style.display = 'none';
+        el.keyboardHint.style.display = 'block';
+        el.mcContainer.replaceChildren();
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.disabled = false;
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `<span class="option-key">${idx + 1}</span><span>${escapeHtml(optText)}</span>`;
+          btn.addEventListener('click', () => handleMcSelection(idx));
+          el.mcContainer.appendChild(btn);
+        });
+      } else {
+        el.mcContainer.style.display = 'none';
+        el.mcContainer.replaceChildren();
+        el.shortContainer.style.display = 'flex';
+        el.keyboardHint.style.display = 'none';
+        el.shortInput.value = '';
+        el.shortInput.disabled = false;
+        el.shortInput.readOnly = false;
+        el.btnSubmitShort.disabled = false;
+        setTimeout(() => {
+          if (!state.answeredCurrent && el.shortContainer.style.display !== 'none') {
+            el.shortInput.focus();
+          }
+        }, 60);
+      }
+    }
+
+    function handleMcSelection(selectedIndex) {
+      if (state.answeredCurrent) return;
+      const q = state.questions[state.currentIndex];
+      const evaluation = evaluateAnswer(q, selectedIndex);
+
+      const buttons = el.mcContainer.querySelectorAll('.option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctAnswer) {
+          btn.classList.add('is-correct');
+        } else if (idx === selectedIndex && !evaluation.isCorrect) {
+          btn.classList.add('is-wrong');
+        }
+      });
+
+      finalizeQuestionEvaluation(q, evaluation);
+    }
+
+    function handleShortSubmission() {
+      if (state.answeredCurrent) return;
+      const rawVal = el.shortInput.value.trim();
+      if (!rawVal) {
+        showAlert(el.quizAlert, el.quizAlertText, 'Jawaban masih kosong nih! Ketik jawaban singkatmu dulu ya sebelum diperiksa.');
+        el.shortInput.focus();
+        return;
+      }
+
+      hideAlert(el.quizAlert);
+      el.shortInput.disabled = true;
+      el.btnSubmitShort.disabled = true;
+
+      const q = state.questions[state.currentIndex];
+      const evaluation = evaluateAnswer(q, rawVal);
+      finalizeQuestionEvaluation(q, evaluation);
+    }
+
+    function finalizeQuestionEvaluation(question, evaluation) {
+      state.answeredCurrent = true;
+      state.sessionTotal += 1;
+      state.askedQuestionSignatures.add(question.question.toLowerCase());
+
+      if (evaluation.isCorrect) {
+        state.sessionCorrect += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+      } else {
+        state.streak = 0;
+      }
+
+      recordTopicScore(question.topic, evaluation.isCorrect);
+
+      const total = state.questions.length;
+      const completedPct = Math.round(((state.currentIndex + 1) / total) * 100);
+      el.progressFill.style.width = `${completedPct}%`;
+      el.progressBar.setAttribute('aria-valuenow', String(completedPct));
+      el.streakBadge.textContent = `🔥 ${state.streak} beruntun`;
+
+      el.feedbackCard.className = `feedback-card ${evaluation.isCorrect ? 'correct' : 'wrong'}`;
+      el.feedbackCard.style.display = 'block';
+
+      if (evaluation.isCorrect) {
+        el.feedbackHeader.innerHTML = '✅ Keren! Jawabanmu benar!';
+        el.feedbackAnswerReveal.textContent = '';
+        el.claimCorrectRow.style.display = 'none';
+      } else {
+        el.feedbackHeader.innerHTML = '💛 Hampir! Yuk lihat penjelasannya';
+        el.feedbackAnswerReveal.textContent = `Jawaban yang tepat: ${evaluation.correctText}`;
+        el.claimCorrectRow.style.display = question.type === 'short' ? 'flex' : 'none';
+      }
+
+      el.feedbackExplanation.innerHTML = `<strong>💡 Penjelasan:</strong> ${escapeHtml(limitSentences(question.explanation, 3))}`;
+      el.feedbackReference.innerHTML = `<strong>📖 Rujukan materi:</strong> ${escapeHtml(question.reference)}`;
+
+      const isLast = state.currentIndex === total - 1;
+      el.btnNextQuestion.textContent = isLast ? 'Lihat Hasil Kuis 🎯' : 'Lanjut →';
+      el.btnNextQuestion.focus();
+    }
+
+    function renderResultsScreen() {
+      showScreen('results');
+      hideAlert(el.resultsAlert);
+
+      const overallPct = state.sessionTotal > 0 ? Math.round((state.sessionCorrect / state.sessionTotal) * 100) : 0;
+      el.resultScoreFraction.textContent = `🎯 ${state.sessionCorrect} / ${state.sessionTotal} benar`;
+
+      const circumference = 408.4;
+      el.scoreCircleFg.style.strokeDashoffset = String(circumference);
+      requestAnimationFrame(() => {
+        const offset = circumference - (overallPct / 100) * circumference;
+        el.scoreCircleFg.style.strokeDashoffset = String(offset);
+      });
+      animateCountUp(el.resultScorePct, 0, overallPct, 850, '%');
+
+      if (overallPct >= 80) {
+        el.resultsTitle.textContent = '🎉 Luar Biasa! Penguasaan Materimu Mantap!';
+        el.resultCaption.textContent = `Kamu berhasil meraih skor ${overallPct}% dengan streak terbaik ${state.bestStreak} jawaban beruntun.`;
+        launchConfetti();
+      } else if (overallPct >= 60) {
+        el.resultsTitle.textContent = '👍 Progres yang Bagus! Sedikit Lagi!';
+        el.resultCaption.textContent = 'Pemahamanmu sudah cukup kuat. Yuk asah topik yang masih di bawah target agar makin siap!';
+      } else {
+        el.resultsTitle.textContent = '🌱 Awal yang Baik untuk Belajar!';
+        el.resultCaption.textContent = 'Santai saja, belajar itu proses. Gunakan latihan topik lemah untuk memperkuat bagian yang masih kurang.';
+      }
+
+      const weakest = getWeakestTopicInfo();
+      if (weakest) {
+        if (weakest.percentage >= 80) {
+          el.weakestBox.classList.add('mastered');
+          el.weakestIcon.textContent = '🏆';
+          el.weakestTitle.textContent = 'Semua topik sudah mencapai target >= 80%!';
+          el.weakestDesc.textContent = `Topik dengan skor paling rendah pun (${weakest.topic}) sudah di angka ${weakest.percentage}%. Kamu tetap bisa latihan lagi jika ingin makin tajam.`;
+          el.btnPracticeWeak.textContent = `🎯 Latih lagi: ${weakest.topic}`;
+        } else {
+          el.weakestBox.classList.remove('mastered');
+          el.weakestIcon.textContent = '🔍';
+          el.weakestTitle.textContent = `Topik terlemah: ${weakest.topic} (${weakest.percentage}%)`;
+          el.weakestDesc.textContent = `Skor topik ini masih di bawah 80%. Klik "Latihan topik lemah" untuk mengerjakan soal baru dengan sudut pandang berbeda sampai skor >= 80%!`;
+          el.btnPracticeWeak.textContent = `🎯 Latihan topik lemah (${weakest.topic})`;
+        }
+      }
+
+      el.topicChart.innerHTML = '';
+      const sortedTopics = Object.entries(state.topicScores).sort((a, b) => a[1].percentage - b[1].percentage);
+
+      sortedTopics.forEach(([topicName, data]) => {
+        const item = document.createElement('div');
+        item.className = 'topic-bar-item';
+        const statusClass = data.percentage >= 80 ? 'good' : data.percentage < 60 ? 'weak' : '';
+
+        item.innerHTML = `
+          <div class="topic-bar-header">
+            <span>${escapeHtml(topicName)}</span>
+            <span>${data.percentage}% (${data.correct}/${data.total})</span>
+          </div>
+          <div class="topic-bar-track" role="img" aria-label="${escapeHtml(topicName)}: ${data.percentage} persen">
+            <div class="topic-bar-fill ${statusClass}" style="width: 0%"></div>
+          </div>
+        `;
+        el.topicChart.appendChild(item);
+
+        requestAnimationFrame(() => {
+          const fill = item.querySelector('.topic-bar-fill');
+          if (fill) fill.style.width = `${data.percentage}%`;
+        });
+      });
+    }
+
+    function animateCountUp(targetEl, start, end, duration, suffix = '') {
+      const startTime = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(start + (end - start) * eased);
+        targetEl.textContent = `${val}${suffix}`;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Confetti sederhana saat skor >= 80%
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#00999E', '#19B5BA', '#2ECC71', '#F59E0B', '#FF6B6B'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vRot: -5 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 135) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    /* ========================================================================
+       BAGIAN 5: UPLOAD FILE (.txt / .pdf) & EVENT LISTENERS
+       ======================================================================== */
+    async function handleFileUpload(file) {
+      if (!file) return;
+      hideAlert(el.homeAlert);
+      el.fileStatus.textContent = `Membaca "${file.name}"...`;
+
+      const nameLower = file.name.toLowerCase();
+      try {
+        if (nameLower.endsWith('.txt')) {
+          const text = await file.text();
+          el.materialInput.value = text.trim();
+          el.fileStatus.textContent = `✅ Berhasil memuat ${file.name}`;
+          updateWordCounterUI();
+        } else if (nameLower.endsWith('.pdf')) {
+          if (typeof pdfjsLib === 'undefined') {
+            throw new Error('Pembaca PDF belum termuat (periksa koneksi internet) atau silakan copy-paste teks dari PDF secara manual.');
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true }).promise;
+          let fullText = '';
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            const pageStr = content.items.map((item) => item.str).join(' ');
+            fullText += pageStr + '\n\n';
+          }
+          if (!fullText.trim()) {
+            throw new Error('PDF ini tampaknya berupa gambar/hasil scan tanpa teks. Coba salin teksnya secara manual ya.');
+          }
+          el.materialInput.value = cleanExtractedText(fullText);
+          el.fileStatus.textContent = `✅ Berhasil mengekstrak ${pdf.numPages} halaman dari ${file.name}`;
+          updateWordCounterUI();
+        } else {
+          throw new Error('Format file belum didukung. Gunakan file .txt atau .pdf ya.');
+        }
+      } catch (err) {
+        el.fileStatus.textContent = '';
+        showAlert(el.homeAlert, el.homeAlertText, err.message || 'Gagal membaca file.');
+      } finally {
+        el.fileUpload.value = '';
+      }
+    }
+
+    async function startQuizSession({ isWeakDrill = false, focusTopic = null } = {}) {
+      hideAlert(el.settingsAlert);
+      hideAlert(el.resultsAlert);
+
+      state.isWeakDrillMode = isWeakDrill;
+      state.weakDrillTargetTopic = focusTopic;
+      state.answeredCurrent = false;
+      state.questions = [];
+      state.currentIndex = 0;
+
+      if (!isWeakDrill) {
+        state.sessionCorrect = 0;
+        state.sessionTotal = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.topicScores = {};
+        state.askedQuestionSignatures.clear();
+        state.drillIteration = 0;
+      } else {
+        state.drillIteration += 1;
+        state.streak = 0;
+      }
+
+      document.getElementById('loading-title').textContent = isWeakDrill
+        ? `Menyiapkan soal baru untuk topik "${focusTopic}"...`
+        : 'RuangShiksha sedang menyusun soal...';
+      showScreen('loading');
+
+      try {
+        const count = isWeakDrill ? 4 : state.questionCount;
+        const type = isWeakDrill ? 'mixed' : state.questionType;
+        const questions = await generateQuestions({
+          materialText: state.materialText,
+          count,
+          type,
+          focusTopic,
+          excludeQuestions: state.askedQuestionSignatures
+        });
+
+        if (!questions || questions.length === 0) {
+          throw new Error('Belum ada soal yang bisa dibuat. Coba periksa kembali materimu.');
+        }
+
+        state.questions = questions;
+        state.currentIndex = 0;
+        showScreen('quiz');
+        renderQuizQuestion();
+      } catch (err) {
+        if (isWeakDrill) {
+          showScreen('results');
+          showAlert(el.resultsAlert, el.resultsAlertText, `Gagal memuat soal latihan: ${err.message}`);
+        } else {
+          showScreen('settings');
+          showAlert(el.settingsAlert, el.settingsAlertText, `Gagal memuat soal: ${err.message}`);
+        }
+      }
+    }
+
+    // Update status badge jika user mengganti API_CONFIG
+    // Update status badge jika mode AI aktif
+    (function initApiBadge() {
+      const dot = document.getElementById('api-status-dot');
+      const txt = document.getElementById('api-status-text');
+      if (!API_CONFIG.useMock) {
+        dot.classList.remove('demo');
+        txt.textContent = `AI Aktif (${API_CONFIG.model})`;
+      }
+    })();
+
+    // Event Listeners Layar Beranda
+    el.materialInput.addEventListener('input', updateWordCounterUI);
+
+    document.getElementById('btn-upload-trigger').addEventListener('click', () => {
+      el.fileUpload.click();
+    });
+
+    el.fileUpload.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileUpload(e.target.files[0]);
+      }
+    });
+
+    document.getElementById('btn-load-sample').addEventListener('click', () => {
+      el.materialInput.value = SAMPLE_MATERIAL_JARKOM;
+      el.fileStatus.textContent = '✨ Contoh materi Jaringan Komputer dimuat';
+      updateWordCounterUI();
+      hideAlert(el.homeAlert);
+    });
+
+    document.getElementById('btn-to-settings').addEventListener('click', () => {
+      const text = el.materialInput.value.trim();
+      const words = countWords(text);
+
+      if (!text) {
+        showAlert(
+          el.homeAlert,
+          el.homeAlertText,
+          'Materinya masih kosong nih! Tempel catatanmu atau upload file .txt/.pdf dulu ya.'
+        );
+        el.materialInput.focus();
+        return;
+      }
+
+      if (words < 200) {
+        const kurang = 200 - words;
+        showAlert(
+          el.homeAlert,
+          el.homeAlertText,
+          `Materi kamu baru ${words} kata nih! Tambahkan sekitar ${kurang} kata lagi (minimal 200 kata) dan kirim ulang supaya soal yang dibuat lebih akurat.`
+        );
+        el.materialInput.focus();
+        return;
+      }
+
+      state.materialText = text;
+      hideAlert(el.homeAlert);
+      showScreen('settings');
+    });
+
+    // Event Listeners Pengaturan Kuis
+    document.querySelectorAll('#count-cards .select-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('#count-cards .select-card').forEach((c) => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        card.classList.add('selected');
+        card.setAttribute('aria-pressed', 'true');
+        state.questionCount = Number(card.dataset.count);
+      });
+    });
+
+    document.querySelectorAll('#type-cards .select-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('#type-cards .select-card').forEach((c) => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        card.classList.add('selected');
+        card.setAttribute('aria-pressed', 'true');
+        state.questionType = card.dataset.type;
+      });
+    });
+
+    document.getElementById('btn-back-home').addEventListener('click', () => showScreen('home'));
+    document.getElementById('btn-start-quiz').addEventListener('click', () => startQuizSession({ isWeakDrill: false }));
+
+    // Event Listeners Kuis & Umpan Balik
+    el.btnSubmitShort.addEventListener('click', handleShortSubmission);
+    el.shortInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleShortSubmission();
+      }
+    });
+
+    el.btnClaimCorrect.addEventListener('click', () => {
+      if (!state.answeredCurrent || state.claimedCurrentCorrect) return;
+      const q = state.questions[state.currentIndex];
+      if (!q || q.type !== 'short') return;
+
+      state.claimedCurrentCorrect = true;
+      state.sessionCorrect += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+
+      const entry = state.topicScores[q.topic];
+      if (entry) {
+        entry.correct += 1;
+        entry.percentage = Math.round((entry.correct / entry.total) * 100);
+      }
+
+      el.streakBadge.textContent = `🔥 ${state.streak} beruntun`;
+      el.feedbackCard.className = 'feedback-card correct';
+      el.feedbackHeader.innerHTML = '✅ Ditandai benar! Semangat terus belajarnya!';
+      el.claimCorrectRow.style.display = 'none';
+      el.btnNextQuestion.focus();
+    });
+
+    el.btnNextQuestion.addEventListener('click', () => {
+      if (!state.answeredCurrent) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuizQuestion();
+      } else {
+        renderResultsScreen();
+      }
+    });
+
+    document.getElementById('btn-stop-drill').addEventListener('click', () => {
+      renderResultsScreen();
+    });
+
+    // Aksesibilitas Keyboard Global
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (!screens.quiz.classList.contains('active')) return;
+      const targetTag = e.target?.tagName;
+      const activeTag = document.activeElement?.tagName;
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      if (!state.answeredCurrent && q.type === 'mc' && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < q.options.length) {
+          e.preventDefault();
+          handleMcSelection(idx);
+        }
+      } else if (state.answeredCurrent && e.key === 'Enter') {
+        e.preventDefault();
+        el.btnNextQuestion.click();
+      }
+    });
+
+    // Event Listeners Layar Hasil & Navigasi Brand
+    el.btnPracticeWeak.addEventListener('click', () => {
+      const weakest = getWeakestTopicInfo();
+      if (!weakest) return;
+      startQuizSession({ isWeakDrill: true, focusTopic: weakest.topic });
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      state.isWeakDrillMode = false;
+      state.weakDrillTargetTopic = null;
+      showScreen('settings');
+    });
+
+    document.getElementById('btn-home-brand').addEventListener('click', () => {
+      showScreen('home');
+    });
+  </script>
+</body>
+</html>
